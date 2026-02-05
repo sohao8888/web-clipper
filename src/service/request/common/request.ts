@@ -60,6 +60,10 @@ export class RequestHelper implements IExtendRequestHelper {
       requestUrl = res.url ?? requestUrl;
       requestOptions = res.options ?? requestOptions;
     }
+    if (shouldBlockOfficialHosts(requestUrl)) {
+      throw new Error(`Blocked request to official host: ${requestUrl}`);
+    }
+
     let result = await this.options.request.request<T>(requestUrl, requestOptions);
 
     let responseInterceptors: ResponseInterceptor[] | ResponseInterceptor =
@@ -103,4 +107,21 @@ export class RequestHelper implements IExtendRequestHelper {
       },
     };
   }
+}
+
+const OFFICIAL_HOSTS = new Set([
+  'api.clipper.website',
+  'resource.clipper.website',
+  'webclipper-oauth.yfd.im',
+]);
+
+function shouldBlockOfficialHosts(requestUrl: string): boolean {
+  if (process.env.WEB_CLIPPER_BLOCK_OFFICIAL_HOSTS !== 'true') {
+    return false;
+  }
+  if (!requestUrl.match(/^https?:\/\//)) {
+    return false;
+  }
+  const { hostname } = new URL(requestUrl);
+  return OFFICIAL_HOSTS.has(hostname.toLowerCase());
 }
