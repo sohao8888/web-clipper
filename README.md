@@ -65,6 +65,16 @@ $ npm run dev
 
 - You should load the 'dist/manifest.json' folder in Firefox.
 
+### Privacy (optional)
+
+If you want to block requests to the official Web Clipper domains during development builds, set the
+environment variable below before running the build/dev commands. This prevents requests to
+`api.clipper.website`, `resource.clipper.website`, and `webclipper-oauth.yfd.im` (OAuth callbacks will stop working).
+
+```bash
+export WEB_CLIPPER_BLOCK_OFFICIAL_HOSTS=true
+```
+
 ### Test
 
 ```bash
